@@ -18,6 +18,8 @@ __pycache__/
 /Backups/
 /FinnValidationProject/
 /Submission/
+/Assets/DefaultPrefabObjects.asset
+/Assets/DefaultPrefabObjects.asset.meta
 /Tools/**/*
 !/Tools/**/
 !/Tools/**/*.py
