@@ -16,6 +16,7 @@ public static class LighthouseChecks
     {
         Failures.Clear();
         StartsUnarmed();
+        BossHit();
         FistsClearFirstWave();
         ShopOnlyUpgradesOwnedGuns();
         WavesGetHarder();
@@ -140,6 +141,31 @@ public static class LighthouseChecks
         for (int i = 1; i < incoming.Count; i++)
             Check(incoming[i] > incoming[i - 1], $"wave {i + 1} should send more monsters than wave {i}: {string.Join(",", incoming)}");
         Check(health[3] > health[0], $"monster health should grow with the waves: {string.Join(",", health)}");
+    }
+
+    private static void BossHit()
+    {
+        var match = NewSolo();
+        SkipBreak(match);
+        var hero = match.Frame.heroes[0];
+        hero.position = new Vector2(0, -6);
+        hero.levels[0] = 1;
+        hero.weapon = 0;
+        hero.magazine[0] = 5;
+        var boss = new MonsterState { id = 999, kind = LighthouseMatch.BossKind,
+            position = new Vector2(3, -12), health = 580, maxHealth = 580 };
+        match.Frame.monsters.Clear();
+        match.Frame.monsters.Add(boss);
+        Vector3 feet = new Vector3(3, 0, -12);
+        Vector3 camera = new Vector3(1, 2, 4);
+        var ray = new Ray(camera, new Vector3(3, 5, -6) - camera);
+        Check(LighthouseWorld.TryBossAim(ray, feet, hero.position, out var aim), "high crosshair should target boss");
+        Check(!LighthouseWorld.TryBossAim(new Ray(camera, Vector3.right), feet, hero.position, out _),
+            "off-target crosshair must not snap to boss");
+        match.Tick(Step, new HeroInput { fire = true, aim = aim }, default);
+        for (int i = 0; i < 10; i++)
+            match.Tick(Step, default, default);
+        Check(boss.health < 580, "a shot aimed high on the boss should cause damage");
     }
 
     private static void EmptyGunPunches()

@@ -7,6 +7,17 @@ One or two players defend a lighthouse island across five shores with ten waves 
 - Transport **Tugboat (UDP)**, port **47741** by default
 - Scene **Assets/Scenes/LighthouseDefense.unity**
 
+## Editions
+
+| Folder | Windows build command from repository root | Output |
+| --- | --- | --- |
+| [dedicated](dedicated/README.md) | `powershell -File .\dedicated\build.ps1` | Separate server and client in `Builds/dedicated` |
+| [listen](listen/README.md) | `powershell -File .\listen\build.ps1` | Host and guest use the same executable in `Builds/listen` |
+
+Close Unity before using the scripts. For a custom editor location append `-Unity "D:\Unity\Editor\Unity.exe"`. Each script writes build.log in its folder. The Unity menu below provides the same builds.
+
+Both folders use [the same scene](Assets/Scenes/LighthouseDefense.unity) and [match rules](Assets/Scripts/Lighthouse/LighthouseMatch.cs). [LighthouseBuilds](Assets/Editor/LighthouseBuilds.cs) selects the edition. The dedicated server starts without a local player, the dedicated client only joins, and listen players can host or join. [LighthouseLink](Assets/Scripts/Lighthouse/LighthouseLink.cs) handles connections, input validation and snapshots.
+
 ## Build on Windows
 
 1. Install Unity 6000.3.25f1 with Windows Build Support (Mono) in Unity Hub. Install Git so Unity can resolve the FishNet dependency.
@@ -61,7 +72,9 @@ Make a separate one-minute gameplay trailer without technical explanation.
 
 ## Automated multiplayer test
 
-The player builds accept two test switches: `-lighthouseBot` makes the player move, shoot, dash, jump and punch on its own and log its state once a second; `-lighthouseQuit N` exits after N seconds. A remote bot also sends the invalid speed request (F9) once after six seconds. Run with `-batchmode -nographics -logFile <file>` and read the `Lighthouse test:` lines.
+After building both editions, run `powershell -File .\Test-Network.ps1` from the repository root. This local test starts both editions on different ports, joins late, checks rejected commands and host shutdown, and saves logs to `Logs/NetworkChecks`. It does not replace the two-computer demonstration.
+
+The player builds accept two test switches: `-lighthouseBot` makes the player move, shoot, dash, jump and punch on its own and log its state once a second; `-lighthouseQuit N` exits after N seconds. A remote bot also sends the invalid speed request (F9) once after six seconds and enables the latency simulator after nine seconds. Bot hosts skip automatic saves. Run each command in a separate terminal. For dedicated, run the client command again with client2.log. Finish one test before starting the other. Run with `-batchmode -nographics -logFile <file>` and read the `Lighthouse test:` lines.
 
 ```powershell
 Builds\dedicated\server\FenerNobetiServer.exe -batchmode -nographics -lighthouseQuit 40 -logFile server.log

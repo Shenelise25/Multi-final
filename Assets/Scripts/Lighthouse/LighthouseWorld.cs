@@ -158,12 +158,28 @@ namespace LighthouseDefense
             Vector2 fallback = new Vector2(forward.x, forward.z);
             // The crosshair ray meets the shot plane (chest height); looking up it never does, so aim far ahead.
             Ray ray = camera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
+            foreach (MonsterView view in monsters.Values)
+                if (view.kind == LighthouseMatch.BossKind && view.root &&
+                    TryBossAim(ray, view.root.position - Origin, hero, out Vector2 direction))
+                    return direction;
             var plane = new Plane(Vector3.up, Ground(hero) + Vector3.up * 1.1f);
             Vector3 point = plane.Raycast(ray, out float distance) && distance < 80f ? ray.GetPoint(distance) : ray.GetPoint(80f);
             point -= Origin;
             Vector2 aim = new Vector2(point.x, point.z) - hero;
             return aim.sqrMagnitude < 4f ? fallback : aim.normalized;
         }
+        // Project the visible torso onto the server's horizontal playfield.
+        internal static bool TryBossAim(Ray ray, Vector3 feet, Vector2 hero, out Vector2 direction)
+        {
+            direction = new Vector2(feet.x, feet.z) - hero;
+            var torso = new Bounds(feet + Origin + Vector3.up * 3f, new Vector3(4f, 6f, 4f));
+            if (direction.sqrMagnitude < .001f || !torso.IntersectRay(ray) ||
+                Vector2.Dot(direction, new Vector2(ray.direction.x, ray.direction.z)) <= 0f)
+                return false;
+            direction.Normalize();
+            return true;
+        }
+
         public IReadOnlyList<Popup> Popups => popups;
 
         public LighthouseWorld(Transform parent, GameObject finn, GameObject jake,
@@ -807,7 +823,7 @@ namespace LighthouseDefense
             view.height = MonsterHeights[index];
             foreach (Renderer renderer in view.renderers)
                 renderer.forceRenderingOff = true;
-            view.flies = index == 1 || index == 3;
+            view.flies = index == 1;
             if (view.flies)
                 holder.localPosition += Vector3.up * .7f;
             if (!loggedModels[index])
@@ -903,7 +919,7 @@ namespace LighthouseDefense
                         renderer.forceRenderingOff = false;
         }
 
-        // Bats and dragons fly a little above the ground.
+        // Only bats hover. Keep the scaled dragon at ground level.
         private static float Lift(MonsterView view) => view.flies ? .7f : 0f;
 
         // One-shot clip (attack, hit) that falls back into the movement loop.

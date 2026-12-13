@@ -53,6 +53,7 @@ namespace LighthouseDefense
         private bool bot;
         private float botStarted = -1f;
         private bool botCheated;
+        private bool botLatency;
         private float botQuitAt;
         private float botReportAt;
         private string shotFolder;
@@ -312,6 +313,13 @@ namespace LighthouseDefense
 
             if (!host && !dedicated && remoteFrame != null)
             {
+                if (bot && !botLatency && botStarted >= 0f && Time.unscaledTime - botStarted > 9f)
+                {
+                    botLatency = true;
+                    if (!link.LatencyEnabled)
+                        link.ToggleLatency();
+                    Debug.Log("Lighthouse test: enabled 150 ms latency (F8).");
+                }
                 if (keyboard?.f8Key.wasPressedThisFrame == true)
                     link.ToggleLatency();
                 bool botCheat = bot && !botCheated && botStarted >= 0f && Time.unscaledTime - botStarted > 6f;
@@ -382,7 +390,7 @@ namespace LighthouseDefense
         // The host saves at every break and every cleared shore; a finished game deletes the save.
         private void AutoSave()
         {
-            if (!host || match == null)
+            if (bot || !host || match == null)
                 return;
             if (Frame.phase == MatchPhase.Won)
             {

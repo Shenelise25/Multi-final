@@ -23,3 +23,6 @@ __pycache__/
 /Tools/**/*
 !/Tools/**/
 !/Tools/**/*.py
+
+/listen/build.log
+/dedicated/build.log
