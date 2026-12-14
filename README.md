@@ -1,4 +1,12 @@
-# Fener Nöbeti
+# Fener Nöbeti · Part B — Listen server
+
+One player hosts the game and the other joins using the host’s LAN address.
+
+Install Unity 6000.3.25f1 with Windows Build Support (Mono) and Git. With Unity closed, run `powershell -File .\build.ps1` from this branch’s root to build the listen edition. See the [step-by-step launch guide](listen/README.md).
+
+Both editions share the scene and match rules. The root build script selects this branch’s edition.
+
+## Gameplay
 
 One or two players defend a lighthouse island across five shores with ten waves each; waves 5 and 10 bring a boss. Both heroes start with bare fists; the first wave is three slow slimes. Guns only drop from monsters (better guns appear in later waves and from bosses). Every gun has a magazine, finite spare ammo and must be reloaded; with no ammo left the fire button punches. Waves grow in size, health and damage, fast bats join from wave 3 and tanky skeletons from wave 5. The shop next to the lighthouse only upgrades guns you own (three levels: more damage, bigger magazine), sells ammo and repairs the tower. The camera is over-the-shoulder: the mouse turns and tilts it, right click zooms in to aim, and an armed hero always faces the crosshair. The host's game is saved at every break and cleared shore (Continue in the main menu); the pause menu can also save. The listen and dedicated editions share the same scene, characters and match rules. The server owns the wave timer, enemies, projectiles, hits, ammo, reloads, health, revives, drops, gold, shop purchases, and victory or defeat.
 
